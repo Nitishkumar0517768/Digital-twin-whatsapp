@@ -725,7 +725,7 @@ export function WhatsAppConfig() {
                               <p className="text-muted-foreground">Generating QR code...</p>
                               <p className="text-xs text-muted-foreground text-center max-w-xs">
                                   Make sure the WhatsApp backend service is running:<br />
-                                  <code className="bg-secondary px-1 rounded text-xs">cd backend &amp;&amp; node index.js</code>
+                                  <code className="bg-secondary px-1 rounded text-xs">cd whatsapp-service &amp;&amp; node index.js</code>
                               </p>
                           </div>
                       ) : connectionStatus === 'error' ? (
