@@ -33,33 +33,34 @@ export async function middleware(request: NextRequest) {
     pathname === '/signup' ||
     pathname === '/forgot-password'
 
-  const isRootPage = pathname === '/'
+  // Allow Next.js internals and public assets regardless of auth
+  if (
+    pathname.startsWith('/_next') ||
+    pathname.match(/\.(svg|png|jpg|jpeg|gif|webp|ico|css|js)$/)
+  ) {
+    return supabaseResponse
+  }
 
-  // If logged in and visiting an auth page or root → go to dashboard
-  if (user && (isAuthPage || isRootPage)) {
+  // Allow API routes (some are called by whatsapp-service with service-role key)
+  if (pathname.startsWith('/api/')) {
+    const authHeader = request.headers.get('authorization')
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+    if (authHeader && serviceKey && authHeader === `Bearer ${serviceKey}`) {
+      return supabaseResponse
+    }
+    // API routes with Supabase session auth — let them handle their own auth
+    return supabaseResponse
+  }
+
+  // If logged in and visiting an auth page → go to dashboard
+  if (user && isAuthPage) {
     const url = request.nextUrl.clone()
     url.pathname = '/dashboard'
     return NextResponse.redirect(url)
   }
 
   // If NOT logged in and visiting a protected page → go to login
-  if (!user && !isAuthPage && !isRootPage) {
-    // Allow API routes called with service-role key (from whatsapp-service)
-    const authHeader = request.headers.get('authorization')
-    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
-    if (authHeader && serviceKey && authHeader === `Bearer ${serviceKey}`) {
-      return supabaseResponse
-    }
-
-    // Allow Next.js internals and public assets
-    if (
-      pathname.startsWith('/_next') ||
-      pathname.startsWith('/api/') ||
-      pathname.match(/\.(svg|png|jpg|jpeg|gif|webp|ico|css|js)$/)
-    ) {
-      return supabaseResponse
-    }
-
+  if (!user && !isAuthPage) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     return NextResponse.redirect(url)
