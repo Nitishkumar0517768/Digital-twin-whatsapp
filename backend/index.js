@@ -4,8 +4,19 @@ const { createClient } = require('@supabase/supabase-js');
 const dotenv = require('dotenv');
 const path = require('path');
 
-// Load env from the Next.js .env.local file
-dotenv.config({ path: path.join(__dirname, '../.env.local') });
+// Load env from frontend/.env.local (with fallback to root or backend .env.local)
+const fs = require('fs');
+const envCandidates = [
+  path.join(__dirname, '../frontend/.env.local'),
+  path.join(__dirname, '../.env.local'),
+  path.join(__dirname, '.env.local'),
+];
+const envPath = envCandidates.find((p) => fs.existsSync(p));
+if (envPath) {
+  dotenv.config({ path: envPath });
+} else {
+  dotenv.config();
+}
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;

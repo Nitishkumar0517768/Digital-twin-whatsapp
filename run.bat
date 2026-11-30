@@ -1,14 +1,16 @@
 @echo off
-title Sampark Desk Launcher
+title Digital Twin WhatsApp Launcher
 echo ============================================================
-echo               Sampark Desk - WhatsApp CRM Launcher
+echo          Digital Twin WhatsApp - CRM Launcher
 echo ============================================================
 echo.
 
-:: Check root node_modules
-if not exist node_modules (
-    echo [INFO] node_modules not found in root. Installing dependencies...
+:: Check frontend node_modules
+if not exist frontend\node_modules (
+    echo [INFO] node_modules not found in frontend. Installing dependencies...
+    cd frontend
     call npm install
+    cd ..
     if %ERRORLEVEL% neq 0 (
         echo [ERROR] Failed to install frontend dependencies.
         pause
@@ -18,19 +20,19 @@ if not exist node_modules (
     echo [OK] Frontend dependencies already installed.
 )
 
-:: Check whatsapp-service node_modules
-if not exist whatsapp-service\node_modules (
-    echo [INFO] node_modules not found in whatsapp-service. Installing...
-    cd whatsapp-service
+:: Check backend node_modules
+if not exist backend\node_modules (
+    echo [INFO] node_modules not found in backend. Installing...
+    cd backend
     call npm install
     cd ..
     if %ERRORLEVEL% neq 0 (
-        echo [ERROR] Failed to install whatsapp-service dependencies.
+        echo [ERROR] Failed to install backend dependencies.
         pause
         exit /b %ERRORLEVEL%
     )
 ) else (
-    echo [OK] WhatsApp service dependencies already installed.
+    echo [OK] Backend dependencies already installed.
 )
 
 echo.
@@ -39,15 +41,15 @@ echo.
 
 :: Start Frontend
 echo [1/2] Launching Next.js Frontend...
-start "Sampark Desk Frontend" cmd /k "npm run dev"
+start "Digital Twin WhatsApp Frontend" cmd /k "cd frontend && npm run dev"
 
 :: Start Backend
-echo [2/2] Launching WhatsApp Service...
-start "Sampark Desk WhatsApp Service" cmd /k "cd whatsapp-service && node index.js"
+echo [2/2] Launching WhatsApp Backend Service...
+start "Digital Twin WhatsApp Backend" cmd /k "cd backend && node index.js"
 
 echo.
 echo ============================================================
-echo Services started! 
+echo Services started!
 echo Frontend: http://localhost:3000
 echo.
 echo Please keep the newly opened terminal windows running.
