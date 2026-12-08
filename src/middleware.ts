@@ -28,6 +28,8 @@ export async function middleware(request: NextRequest) {
 
   const { pathname } = request.nextUrl
 
+  const isPublicPage = pathname === '/'
+
   const isAuthPage =
     pathname === '/login' ||
     pathname === '/signup' ||
@@ -52,15 +54,15 @@ export async function middleware(request: NextRequest) {
     return supabaseResponse
   }
 
-  // If logged in and visiting an auth page → go to dashboard
-  if (user && isAuthPage) {
+  // If logged in and visiting an auth page or public landing page → go to dashboard
+  if (user && (isAuthPage || isPublicPage)) {
     const url = request.nextUrl.clone()
     url.pathname = '/dashboard'
     return NextResponse.redirect(url)
   }
 
   // If NOT logged in and visiting a protected page → go to login
-  if (!user && !isAuthPage) {
+  if (!user && !isAuthPage && !isPublicPage) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     return NextResponse.redirect(url)
