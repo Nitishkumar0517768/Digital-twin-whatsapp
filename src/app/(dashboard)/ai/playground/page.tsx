@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Play, Sparkles, Clock, Percent, ShieldCheck, Database, HelpCircle, RefreshCw } from 'lucide-react';
+import { Play, Sparkles, Clock, Percent, ShieldCheck, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function AIPlaygroundPage() {
@@ -10,7 +10,6 @@ export default function AIPlaygroundPage() {
   const [response, setResponse] = useState<string | null>(null);
   const [latency, setLatency] = useState<number | null>(null);
   const [confidence, setConfidence] = useState<number | null>(null);
-  const [memories, setMemories] = useState<string[]>([]);
 
   const handleTest = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -23,7 +22,6 @@ export default function AIPlaygroundPage() {
     setResponse(null);
     setLatency(null);
     setConfidence(null);
-    setMemories([]);
 
     try {
       const res = await fetch('/api/ai/generate', {
@@ -42,7 +40,6 @@ export default function AIPlaygroundPage() {
       setResponse(data.reply);
       setLatency(data.latencyMs);
       setConfidence(data.confidence * 100);
-      setMemories(data.retrievedMemories || []);
     } catch (err: unknown) {
       const error = err as Error;
       toast.error(error.message || 'Generation failed.');
@@ -57,7 +54,7 @@ export default function AIPlaygroundPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">Testing Playground</h1>
           <p className="text-muted-foreground mt-1 text-sm">
-            Type any incoming message below to test how your AI double responds. View metrics, retrieved memory associations, and latency in real-time.
+            Type any incoming message below to test how your AI double responds. View metrics and latency in real-time.
           </p>
         </div>
 
@@ -110,7 +107,7 @@ export default function AIPlaygroundPage() {
             )}
           </div>
 
-          {/* Metrics & Memories Sidebar */}
+          {/* Metrics Sidebar */}
           <div className="space-y-6">
             {/* Metrics */}
             <div className="rounded-2xl border border-border bg-card p-6 space-y-4">
@@ -143,32 +140,6 @@ export default function AIPlaygroundPage() {
                   <div className="text-sm font-bold text-foreground">gemini-1.5-flash</div>
                 </div>
               </div>
-            </div>
-
-            {/* Memories */}
-            <div className="rounded-2xl border border-border bg-card p-6 space-y-4">
-              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-                <Database className="h-4 w-4 text-primary" /> Context Memories
-              </h3>
-              
-              {memories.length > 0 ? (
-                <div className="space-y-3">
-                  <p className="text-xs text-muted-foreground">
-                    The prompt builder used the following matching examples from the training data for style reference:
-                  </p>
-                  <div className="space-y-2 max-h-60 overflow-y-auto">
-                    {memories.map((mem, idx) => (
-                      <div key={idx} className="rounded-lg border border-border bg-secondary p-2.5 text-xs text-foreground">
-                        {mem}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <div className="text-center py-6 text-xs text-muted-foreground">
-                  No memories loaded yet. Run a simulation to fetch matching history.
-                </div>
-              )}
             </div>
           </div>
         </div>
